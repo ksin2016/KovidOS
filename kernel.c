@@ -612,6 +612,37 @@ void cmd_preempt(void) {
     term_print("Preemptive threads terminated cleanly.\n");
 }
 
+
+void print_kovid_logo(void) {
+    term_color = 0x0B; term_print("       /\\      /\\      ");
+    term_color = 0x0E; term_print("OS:      "); term_color = 0x0F; term_print("KovidOS (32-bit x86 Bare-Metal)\n");
+
+    term_color = 0x0B; term_print("      /  \\    /  \\     ");
+    term_color = 0x0E; term_print("Author:  "); term_color = 0x0F; term_print("Kovid (Age 10)\n");
+
+    term_color = 0x0B; term_print("     / /\ \\  / /\ \\    ");
+    term_color = 0x0E; term_print("Kernel:  "); term_color = 0x0F; term_print("Preemptive Ring-0 + GDT/IDT/PIC\n");
+
+    term_color = 0x03; term_print("    / /  \ \\/ /  \ \\   ");
+    term_color = 0x0E; term_print("Display: "); term_color = 0x0F; term_print("VGA 80x25 Text & 320x200x256 GUI\n");
+
+    term_color = 0x03; term_print("   / /    \   /    \ \\  ");
+    term_color = 0x0E; term_print("Memory:  "); term_color = 0x0F; term_print("Dynamic Heap (kmalloc @ 0x200000)\n");
+
+    term_color = 0x09; term_print("   \ \    /   \    / /  ");
+    term_color = 0x0E; term_print("Drivers: "); term_color = 0x0F; term_print("PS/2 KBD, PIT 100Hz, PCI, RTC, Spkr\n");
+
+    term_color = 0x09; term_print("    \ \  / /\ \\  / /   ");
+    term_color = 0x0E; term_print("Hotkeys: "); term_color = 0x0F; term_print("[F1]Help [F2]Sys [F3]GUI [F4]Tasks\n");
+
+    term_color = 0x01; term_print("     \ \/ /  \ \\/ /    ");
+    term_color = 0x0B; term_print("         [F5]Matrix  [F6]Clear\n");
+
+    term_color = 0x01; term_print("      \  /    \  /      \n");
+    term_color = 0x0B; term_print("       \/      \/       \n\n");
+    term_color = 0x0F;
+}
+
 void execute_command(const char* cmd) {
     if (!cmd[0]) return;
     else if (!strcmp(cmd, "help")) {
@@ -630,9 +661,7 @@ void execute_command(const char* cmd) {
         term_color = 0x0B;
         term_print("+--------------------------------------------------------------------------+\n");
     } else if (!strcmp(cmd, "sysinfo")) {
-        term_color = 0x0E;
-        term_print("KovidOS (32-bit x86) | Author: Kovid (Age 10)\n");
-        term_color = 0x0F;
+        print_kovid_logo();
     } else if (!strcmp(cmd, "cpuinfo")) {
         uint32_t ebx, ecx, edx; char v[13];
         asm volatile("cpuid" : "=b"(ebx), "=d"(edx), "=c"(ecx) : "a"(0));
@@ -765,14 +794,7 @@ void keyboard_handler_main(void) {
 void kernel_main(void) {
     gdt_install(); idt_install();
     term_clear();
-    term_color = 0x0B;
-    term_print("==================================================\n");
-    term_print("   _  __          _     _  ___  ____              \n");
-    term_print("  | |/ /_____   _(_) __| |/ _ \\/ ___|             \n");
-    term_print("  | ' // _ \\ \\ / / |/ _` | | | \\___ \\   Bare-Metal\n");
-    term_print("  | . \\ (_) \\ V /| | (_| | |_| |___) |  x86 Kernel\n");
-    term_print("  |_|\\_\\___/ \\_/ |_|\\__,_|\\___/|____/             \n");
-    term_print("==================================================\n\n");
+    print_kovid_logo();
     term_color = 0x0E; term_print("Initializing Kernel Subsystems: [");
     term_color = 0x0A;
     for (int i = 0; i < 20; i++) { term_putchar('#'); sleep_ticks(2); }
