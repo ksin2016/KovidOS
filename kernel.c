@@ -101,7 +101,7 @@ void* kmalloc(uint32_t size) {
     return (void*)addr;
 }
 
-uint16_t make_vga(char c, uint8_t color) { return (uint16_t)c | ((uint16_t)color << 8); }
+uint16_t make_vga(char c, uint8_t color) { return (uint16_t)(uint8_t)c | ((uint16_t)(uint8_t)color << 8); }
 
 void update_hw_cursor(void) {
     uint16_t pos = term_row * VGA_WIDTH + term_col;
