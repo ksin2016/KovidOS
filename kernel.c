@@ -606,10 +606,12 @@ void execute_command(const char* cmd) {
     else if (!strcmp(cmd, "ramsize")) cmd_ramsize();
     else if (!strcmp(cmd, "piano")) cmd_piano();
     else if (!strcmp(cmd, "gui")) cmd_gui();
+    else if (!strcmp(cmd, "preempt")) cmd_preempt();
     else if (!strcmp(cmd, "pci")) cmd_pci();
     else if (!strcmp(cmd, "ramsize")) cmd_ramsize();
     else if (!strcmp(cmd, "piano")) cmd_piano();
     else if (!strcmp(cmd, "gui")) cmd_gui();
+    else if (!strcmp(cmd, "preempt")) cmd_preempt();
     else if (!strcmp(cmd, "uptime")) {
         term_print("Uptime: "); print_uint(timer_ticks / 100); term_print("s\n");
     } else if (!strcmp(cmd, "memtest")) {
