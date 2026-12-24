@@ -591,8 +591,20 @@ void cmd_preempt(void) {
 void execute_command(const char* cmd) {
     if (!cmd[0]) return;
     else if (!strcmp(cmd, "help")) {
-        term_color = 0x0B; term_print("KovidOS Commands:\n"); term_color = 0x0F;
-        term_print("  help | sysinfo | cpuinfo | pci | ramsize | uptime | time | bench\n  gui | matrix | piano | ls | write | edit | cat | memtest | memdump\n  calc | beep | theme | guess | clear | reboot | shutdown\n");
+        term_color = 0x0B;
+        term_print("+--------------------------------------------------------------------------+\n");
+        term_print("|                        KovidOS Command Reference                         |\n");
+        term_print("+--------------------------------------------------------------------------+\n");
+        term_color = 0x0E; term_print(" [HARDWARE] ");
+        term_color = 0x0F; term_print("sysinfo | cpuinfo | pci | ramsize | time | uptime | bench\n");
+        term_color = 0x0A; term_print(" [KERNEL]   ");
+        term_color = 0x0F; term_print("tasks   | preempt | memtest | memdump | clear | reboot | shutdown\n");
+        term_color = 0x0D; term_print(" [FILES]    ");
+        term_color = 0x0F; term_print("ls      | write <file> <txt> | edit <file> | cat <file>\n");
+        term_color = 0x0C; term_print(" [MEDIA]    ");
+        term_color = 0x0F; term_print("gui     | matrix  | theme <name> | piano | beep | calc | guess\n");
+        term_color = 0x0B;
+        term_print("+--------------------------------------------------------------------------+\n");
     } else if (!strcmp(cmd, "sysinfo")) {
         term_color = 0x0E;
         term_print("KovidOS (32-bit x86) | Author: Kovid (Age 10)\n");
