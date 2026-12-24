@@ -614,41 +614,40 @@ void cmd_preempt(void) {
 
 
 void print_kovid_logo(void) {
-    term_color = 0x0B; term_print("    .o+`                  -/+o+.     ");
+    term_color = 0x0B; term_print("     ^                    //++//     ");
     term_color = 0x0E; term_print("kovid@kovidos\n");
 
-    term_color = 0x0B; term_print("   `oooo:               .+ooooo:     ");
+    term_color = 0x0B; term_print("    /|+                 //++oo/      ");
     term_color = 0x0F; term_print("-------------\n");
 
-    term_color = 0x0B; term_print("   :ooooo.            .+oooooo/`     ");
+    term_color = 0x0B; term_print("   /o|+               //++ooo/       ");
     term_color = 0x09; term_print("OS: "); term_color = 0x0F; term_print("KovidOS x86 Bare-Metal\n");
 
-    term_color = 0x09; term_print("   :ooooo.          .+oooooo/`       ");
+    term_color = 0x09; term_print("   |o|+             //++ooo/         ");
     term_color = 0x09; term_print("Author: "); term_color = 0x0F; term_print("Kovid (Age 10)\n");
 
-    term_color = 0x09; term_print("   :ooooo.        .+oooooo/`         ");
+    term_color = 0x09; term_print("   |o|+           //++ooo/           ");
     term_color = 0x09; term_print("Kernel: "); term_color = 0x0F; term_print("Ring-0 Preemptive + GDT/IDT\n");
 
-    term_color = 0x09; term_print("   :ooooo.      .+oooooo/`           ");
+    term_color = 0x09; term_print("   |o|+         //++ooo/             ");
     term_color = 0x09; term_print("Display: "); term_color = 0x0F; term_print("VGA 80x25 & 320x200x256 GUI\n");
 
-    term_color = 0x09; term_print("   :ooooo+:-..-+oooooo/`             ");
+    term_color = 0x09; term_print("   |o|+=======>>+oooo<               ");
     term_color = 0x0C; term_print("Memory: "); term_color = 0x0F; term_print("kmalloc Heap @ 0x00200000\n");
 
-    term_color = 0x0C; term_print("   :ooooooooooooooooo:               ");
+    term_color = 0x0C; term_print("   |s|+=======>>+ssss<               ");
     term_color = 0x0C; term_print("Drivers: "); term_color = 0x0F; term_print("PS/2, PIT 100Hz, PCI, RTC, Spkr\n");
 
-    term_color = 0x0C; term_print("   :osssssssssssssssso+`             ");
+    term_color = 0x0C; term_print("   |s|+         \\++sss\\             ");
     term_color = 0x0C; term_print("Hotkeys: "); term_color = 0x0F; term_print("[F1]Help [F2]Sys [F3]GUI\n");
 
-    term_color = 0x0C; term_print("   :ssssss+:-..-+ssssssso`           ");
+    term_color = 0x0C; term_print("   |s|+           \\++sss\\           ");
     term_color = 0x0F; term_print("         [F4]Tasks [F5]Mat [F6]Clr\n");
 
-    term_color = 0x0C; term_print("   :sssss.        .+sssssso`         \n");
-    term_color = 0x04; term_print("   :sssss.          .+sssssso`       \n");
-    term_color = 0x04; term_print("   :sssss.            .+sssssso`     \n");
-    term_color = 0x04; term_print("   `+ssss:              .+ssssso:    \n");
-    term_color = 0x04; term_print("    `-/+o-                `-/+oo+`   \n\n");
+    term_color = 0x0C; term_print("   |s|+             \\++sss\\         \n");
+    term_color = 0x04; term_print("   |s|+               \\++sss\\       \n");
+    term_color = 0x04; term_print("    \\|+                 \\++ss\\     \n");
+    term_color = 0x04; term_print("     v                    \\++\\     \n\n");
     term_color = 0x0F;
 }
 
