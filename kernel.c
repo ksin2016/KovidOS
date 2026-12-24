@@ -500,6 +500,94 @@ void cmd_gui(void) {
     term_print("Returned from VGA Mode 13h (320x200x256 Pixel Graphics)!\n");
 }
 
+
+volatile int preempt_active = 0;
+volatile uint32_t preempt_a_count = 0;
+volatile uint32_t preempt_b_count = 0;
+
+// Real Preemptive Worker Thread 1 (runs independently via PIT IRQ0 context switch!)
+void preempt_worker_1(void) {
+    const char spin[] = "|/-\\";
+    while (1) {
+        preempt_a_count++;
+        if (preempt_active && (preempt_a_count % 50000 == 0)) {
+            uint32_t steps = preempt_a_count / 50000;
+            VGA_MEMORY[8 * 80 + 2]  = make_vga('[', 0x0A);
+            VGA_MEMORY[8 * 80 + 3]  = make_vga('T', 0x0A);
+            VGA_MEMORY[8 * 80 + 4]  = make_vga('1', 0x0A);
+            VGA_MEMORY[8 * 80 + 5]  = make_vga(']', 0x0A);
+            VGA_MEMORY[8 * 80 + 7]  = make_vga(spin[steps % 4], 0x0F);
+        }
+    }
+}
+
+// Real Preemptive Worker Thread 2 (runs independently via PIT IRQ0 context switch!)
+void preempt_worker_2(void) {
+    const char spin[] = "oO0O";
+    while (1) {
+        preempt_b_count++;
+        if (preempt_active && (preempt_b_count % 50000 == 0)) {
+            uint32_t steps = preempt_b_count / 50000;
+            VGA_MEMORY[10 * 80 + 2] = make_vga('[', 0x0E);
+            VGA_MEMORY[10 * 80 + 3] = make_vga('T', 0x0E);
+            VGA_MEMORY[10 * 80 + 4] = make_vga('2', 0x0E);
+            VGA_MEMORY[10 * 80 + 5] = make_vga(']', 0x0E);
+            VGA_MEMORY[10 * 80 + 7] = make_vga(spin[steps % 4], 0x0F);
+        }
+    }
+}
+
+uint32_t task_esp[3];
+int current_task = 0;
+
+void init_preempt_tasks(void) {
+    // Allocate two 4KB stacks from kernel heap for Thread 1 and Thread 2
+    uint32_t* stack1 = (uint32_t*)((uint32_t)kmalloc(4096) + 4096);
+    *(--stack1) = 0x202;                        // EFLAGS (Interrupts enabled)
+    *(--stack1) = 0x08;                         // CS (Kernel Code Segment)
+    *(--stack1) = (uint32_t)preempt_worker_1;   // EIP (Entry point)
+    for (int i = 0; i < 8; i++) *(--stack1) = 0;// EAX, ECX, EDX, EBX, ESP, EBP, ESI, EDI
+    task_esp[1] = (uint32_t)stack1;
+
+    uint32_t* stack2 = (uint32_t*)((uint32_t)kmalloc(4096) + 4096);
+    *(--stack2) = 0x202;
+    *(--stack2) = 0x08;
+    *(--stack2) = (uint32_t)preempt_worker_2;
+    for (int i = 0; i < 8; i++) *(--stack2) = 0;
+    task_esp[2] = (uint32_t)stack2;
+}
+
+void cmd_preempt(void) {
+    term_clear();
+    term_color = 0x0B;
+    term_print("==================================================\n");
+    term_print("   KovidOS - Preemptive Hardware Context Switcher \n");
+    term_print("==================================================\n\n");
+    term_color = 0x0F;
+    term_print("PIT IRQ0 is switching CPU stacks (ESP) between 3 threads!\n");
+    term_print("Press [ESC] to stop preemptive threads.\n\n");
+
+    init_preempt_tasks();
+    preempt_a_count = 0;
+    preempt_b_count = 0;
+    esc_pressed = 0;
+    preempt_active = 1;
+
+    while (!esc_pressed) {
+        term_row = 13; term_col = 2; term_color = 0x0B;
+        term_print("Thread 1 Cycles: "); print_uint(preempt_a_count / 1000); term_print("K   ");
+        term_row = 14; term_col = 2; term_color = 0x0E;
+        term_print("Thread 2 Cycles: "); print_uint(preempt_b_count / 1000); term_print("K   ");
+        asm volatile("hlt");
+    }
+
+    preempt_active = 0;
+    current_task = 0;
+    term_color = 0x0F;
+    term_clear();
+    term_print("Preemptive threads terminated cleanly.\n");
+}
+
 void execute_command(const char* cmd) {
     if (!cmd[0]) return;
     else if (!strcmp(cmd, "help")) {

@@ -56,9 +56,30 @@ outb:
     ret
 
 ; Hardware Interrupt 32 (IRQ0 - System Timer)
+extern preempt_active
+extern task_esp
+extern current_task
+
 timer_handler_int:
     pushad
     call timer_handler_main
+    cmp dword [preempt_active], 1
+    jne .no_switch
+
+    ; Save current thread's ESP into task_esp[current_task]
+    mov eax, [current_task]
+    mov [task_esp + eax*4], esp
+
+    ; Round-robin next thread (0 -> 1 -> 2 -> 0)
+    inc eax
+    cmp eax, 3
+    jl .load_next
+    xor eax, eax
+.load_next:
+    mov [current_task], eax
+    mov esp, [task_esp + eax*4]
+
+.no_switch:
     popad
     iretd
 
