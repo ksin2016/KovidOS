@@ -110,7 +110,7 @@ void update_hw_cursor(void) {
 }
 
 void draw_status_bar(void) {
-    const char* title = " KovidOS | [F1]Help [F2]Sys [F3]GUI [F4]Tasks [F5]Matrix | Up: ";
+    const char* title = " KovidOS | [F1]Help [F2]Sys [F3]GUI [F4]Tasks [F5]Mat [F6]Clr | Up: ";
     int col = 0;
     while (title[col]) { VGA_MEMORY[col] = make_vga(title[col], 0x1F); col++; }
     uint32_t sec = timer_ticks / 100;
