@@ -9,6 +9,7 @@ int term_row = 0, term_col = 0;
 uint8_t term_color = 0x0A;
 
 char cmd_buffer[CMD_MAX];
+char last_cmd[CMD_MAX];
 int cmd_len = 0;
 volatile int cmd_ready = 0;
 int shift_pressed = 0, caps_lock = 0;
@@ -102,18 +103,40 @@ void* kmalloc(uint32_t size) {
 
 uint16_t make_vga(char c, uint8_t color) { return (uint16_t)c | ((uint16_t)color << 8); }
 
+void update_hw_cursor(void) {
+    uint16_t pos = term_row * VGA_WIDTH + term_col;
+    outb(0x3D4, 0x0F); outb(0x3D5, (uint8_t)(pos & 0xFF));
+    outb(0x3D4, 0x0E); outb(0x3D5, (uint8_t)((pos >> 8) & 0xFF));
+}
+
+void draw_status_bar(void) {
+    const char* title = " KovidOS | [F1]Help [F2]Sys [F3]GUI [F4]Tasks [F5]Matrix | Up: ";
+    int col = 0;
+    while (title[col]) { VGA_MEMORY[col] = make_vga(title[col], 0x1F); col++; }
+    uint32_t sec = timer_ticks / 100;
+    char buf[12]; int i = 0;
+    if (sec == 0) buf[i++] = '0';
+    else while (sec > 0) { buf[i++] = '0' + (sec % 10); sec /= 10; }
+    while (i > 0) VGA_MEMORY[col++] = make_vga(buf[--i], 0x1E);
+    VGA_MEMORY[col++] = make_vga('s', 0x1E);
+    while (col < VGA_WIDTH) VGA_MEMORY[col++] = make_vga(' ', 0x1F);
+}
+
+
 void term_clear(void) {
-    for (int i = 0; i < VGA_WIDTH * VGA_HEIGHT; i++) VGA_MEMORY[i] = make_vga(' ', term_color);
-    term_row = 0; term_col = 0;
+    for (int i = VGA_WIDTH; i < VGA_WIDTH * VGA_HEIGHT; i++) VGA_MEMORY[i] = make_vga(' ', term_color);
+    term_row = 1; term_col = 0;
+    draw_status_bar(); update_hw_cursor();
 }
 
 void term_scroll(void) {
-    for (int r = 1; r < VGA_HEIGHT; r++)
+    for (int r = 2; r < VGA_HEIGHT; r++)
         for (int c = 0; c < VGA_WIDTH; c++)
             VGA_MEMORY[(r - 1) * VGA_WIDTH + c] = VGA_MEMORY[r * VGA_WIDTH + c];
     for (int c = 0; c < VGA_WIDTH; c++)
         VGA_MEMORY[(VGA_HEIGHT - 1) * VGA_WIDTH + c] = make_vga(' ', term_color);
     term_row = VGA_HEIGHT - 1;
+    draw_status_bar();
 }
 
 void term_putchar(char c) {
@@ -125,6 +148,7 @@ void term_putchar(char c) {
         if (++term_col >= VGA_WIDTH) { term_col = 0; term_row++; }
     }
     if (term_row >= VGA_HEIGHT) term_scroll();
+    update_hw_cursor();
 }
 
 void term_print(const char* str) { for (int i = 0; str[i]; i++) term_putchar(str[i]); }
@@ -682,7 +706,7 @@ void idt_set(uint8_t n, uint32_t b, uint16_t s, uint8_t f) {
     idt[n].b_low = b & 0xFFFF; idt[n].b_high = (b >> 16) & 0xFFFF; idt[n].sel = s; idt[n].zero = 0; idt[n].flags = f;
 }
 
-void timer_handler_main(void) { timer_ticks++; outb(0x20, 0x20); }
+void timer_handler_main(void) { timer_ticks++; if (!preempt_active && timer_ticks % 100 == 0) draw_status_bar(); outb(0x20, 0x20); }
 
 void idt_install(void) {
     idtp.limit = sizeof(idt) - 1; idtp.base = (uint32_t)&idt;
@@ -710,12 +734,25 @@ void keyboard_handler_main(void) {
         else if (!(sc & 0x80) && sc < 128) {
             any_key = 1; last_scancode = sc;
             if (sc == 1) { esc_pressed = 1; outb(0x20, 0x20); return; }
+            if (!edit_mode && !cmd_ready && sc >= 0x3B && sc <= 0x40) {
+                const char* hk[] = {"help", "sysinfo", "gui", "preempt", "matrix", "clear"};
+                const char* chosen = hk[sc - 0x3B];
+                while (cmd_len > 0) { cmd_len--; term_putchar('\b'); }
+                for (int k = 0; chosen[k]; k++) { cmd_buffer[cmd_len++] = chosen[k]; term_putchar(chosen[k]); }
+                term_putchar('\n'); cmd_buffer[cmd_len] = 0; if (cmd_len > 0) { for (int k = 0; k <= cmd_len; k++) last_cmd[k] = cmd_buffer[k]; } cmd_ready = 1;
+                outb(0x20, 0x20); return;
+            }
+            if (sc == 0x48 && !edit_mode && last_cmd[0]) {
+                while (cmd_len > 0) { cmd_len--; term_putchar('\b'); }
+                for (int k = 0; last_cmd[k]; k++) { cmd_buffer[cmd_len++] = last_cmd[k]; term_putchar(last_cmd[k]); }
+                outb(0x20, 0x20); return;
+            }
             char c = shift_pressed ? kbd_s[sc] : kbd_n[sc];
             if (caps_lock && !shift_pressed && c >= 'a' && c <= 'z') c -= 32;
             else if (caps_lock && shift_pressed && c >= 'A' && c <= 'Z') c += 32;
             if (c == '\n') {
                 term_putchar('\n');
-                if (!edit_mode) { cmd_buffer[cmd_len] = 0; cmd_ready = 1; }
+                if (!edit_mode) { cmd_buffer[cmd_len] = 0; if (cmd_len > 0) { for (int k = 0; k <= cmd_len; k++) last_cmd[k] = cmd_buffer[k]; } cmd_ready = 1; }
                 else if (cmd_len < 511) { cmd_buffer[cmd_len++] = '\n'; }
             }
             else if (c == '\b' && cmd_len > 0) { cmd_len--; term_putchar('\b'); }
@@ -726,23 +763,28 @@ void keyboard_handler_main(void) {
 }
 
 void kernel_main(void) {
-    term_clear(); term_color = 0x0B;
+    gdt_install(); idt_install();
+    term_clear();
+    term_color = 0x0B;
     term_print("==================================================\n");
     term_print("   _  __          _     _  ___  ____              \n");
-    term_print("  | |/ /_____   _(_) __| |/ _ \\/ ___|        \n");
+    term_print("  | |/ /_____   _(_) __| |/ _ \\/ ___|             \n");
     term_print("  | ' // _ \\ \\ / / |/ _` | | | \\___ \\   Bare-Metal\n");
     term_print("  | . \\ (_) \\ V /| | (_| | |_| |___) |  x86 Kernel\n");
     term_print("  |_|\\_\\___/ \\_/ |_|\\__,_|\\___/|____/             \n");
     term_print("==================================================\n\n");
-    gdt_install(); idt_install();
+    term_color = 0x0E; term_print("Initializing Kernel Subsystems: [");
+    term_color = 0x0A;
+    for (int i = 0; i < 20; i++) { term_putchar('#'); sleep_ticks(2); }
+    term_color = 0x0E; term_print("] 100%\n\n");
+    beep(523, 6); beep(659, 6); beep(784, 10);
     term_color = 0x0F;
-    term_print("[OK] GDT, IDT, PIC, PIT (100Hz), Shift/Caps, Speaker & Heap Ready\n\n");
+    term_print("Press [F1]-[F6] for instant actions, [Up Arrow] for history, or type below:\n\n");
     print_prompt();
     while (1) {
         if (cmd_ready) {
             execute_command(cmd_buffer);
-            cmd_len = 0;
-            cmd_ready = 0;
+            cmd_len = 0; cmd_ready = 0;
             print_prompt();
         }
         asm volatile("hlt");
