@@ -503,11 +503,11 @@ void cmd_gui(void) {
 void execute_command(const char* cmd) {
     if (!cmd[0]) return;
     else if (!strcmp(cmd, "help")) {
-        term_color = 0x0B; term_print("KovidOS v2.0 Commands:\n"); term_color = 0x0F;
+        term_color = 0x0B; term_print("KovidOS Commands:\n"); term_color = 0x0F;
         term_print("  help | sysinfo | cpuinfo | pci | ramsize | uptime | time | bench\n  gui | matrix | piano | ls | write | edit | cat | memtest | memdump\n  calc | beep | theme | guess | clear | reboot | shutdown\n");
     } else if (!strcmp(cmd, "sysinfo")) {
         term_color = 0x0E;
-        term_print("KovidOS v2.0 (32-bit x86) | Author: Kovid (Age 10)\n");
+        term_print("KovidOS (32-bit x86) | Author: Kovid (Age 10)\n");
         term_color = 0x0F;
     } else if (!strcmp(cmd, "cpuinfo")) {
         uint32_t ebx, ecx, edx; char v[13];
@@ -627,7 +627,7 @@ void kernel_main(void) {
     term_clear(); term_color = 0x0B;
     term_print("==================================================\n");
     term_print("   _  __          _     _  ___  ____              \n");
-    term_print("  | |/ /_____   _(_) __| |/ _ \\/ ___|   v2.0      \n");
+    term_print("  | |/ /_____   _(_) __| |/ _ \\/ ___|        \n");
     term_print("  | ' // _ \\ \\ / / |/ _` | | | \\___ \\   Bare-Metal\n");
     term_print("  | . \\ (_) \\ V /| | (_| | |_| |___) |  x86 Kernel\n");
     term_print("  |_|\\_\\___/ \\_/ |_|\\__,_|\\___/|____/             \n");

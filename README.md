@@ -1,4 +1,4 @@
-# KovidOS v2.0 — 32-bit x86 Bare-Metal Operating System Kernel
+# KovidOS — 32-bit x86 Bare-Metal Operating System Kernel
 Built from scratch in C and x86 Assembly at age 10.
 
 ## Key Features
