@@ -615,21 +615,23 @@ void cmd_preempt(void) {
 
 void print_kovid_logo(void) {
     term_color = 0x0C; term_print("   \xDB\xDB\xDB      ");
-    term_color = 0x0B; term_print("\xDB\xDB\xDB\xDB     ");
+    term_color = 0x09; term_print("\xDB\xDB\xDB\xDB     ");
     term_color = 0x0E; term_print("OS:      "); term_color = 0x0F; term_print("KovidOS (32-bit x86 Bare-Metal)\n");
 
     term_color = 0x0C; term_print("   \xDB\xDB\xDB     ");
-    term_color = 0x0B; term_print("\xDB\xDB\xDB\xDB      ");
+    term_color = 0x09; term_print("\xDB\xDB\xDB\xDB      ");
     term_color = 0x0E; term_print("Author:  "); term_color = 0x0F; term_print("Kovid (Age 10)\n");
 
     term_color = 0x0C; term_print("   \xDB\xDB\xDB    ");
-    term_color = 0x0B; term_print("\xDB\xDB\xDB\xDB       ");
+    term_color = 0x09; term_print("\xDB\xDB\xDB\xDB       ");
     term_color = 0x0E; term_print("Kernel:  "); term_color = 0x0F; term_print("Preemptive Ring-0 + GDT/IDT/PIC\n");
 
-    term_color = 0x04; term_print("   \xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB        ");
+    term_color = 0x0C; term_print("   \xDB\xDB\xDB\xDB\xDB\xDB\xDB");
+    term_color = 0x09; term_print("\xDB\xDB\xDB        ");
     term_color = 0x0E; term_print("Display: "); term_color = 0x0F; term_print("VGA 80x25 Text & 320x200x256 GUI\n");
 
-    term_color = 0x04; term_print("   \xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB        ");
+    term_color = 0x0C; term_print("   \xDB\xDB\xDB\xDB\xDB\xDB\xDB");
+    term_color = 0x09; term_print("\xDB\xDB\xDB        ");
     term_color = 0x0E; term_print("Memory:  "); term_color = 0x0F; term_print("Dynamic Heap (kmalloc @ 0x200000)\n");
 
     term_color = 0x0C; term_print("   \xDB\xDB\xDB    ");
@@ -640,7 +642,7 @@ void print_kovid_logo(void) {
     term_color = 0x09; term_print("\xDB\xDB\xDB\xDB      ");
     term_color = 0x0E; term_print("Hotkeys: "); term_color = 0x0F; term_print("[F1]Help [F2]Sys [F3]GUI [F4]Tasks\n");
 
-    term_color = 0x04; term_print("   \xDB\xDB\xDB      ");
+    term_color = 0x0C; term_print("   \xDB\xDB\xDB      ");
     term_color = 0x09; term_print("\xDB\xDB\xDB\xDB     ");
     term_color = 0x0B; term_print("         [F5]Matrix  [F6]Clear\n\n");
     term_color = 0x0F;
